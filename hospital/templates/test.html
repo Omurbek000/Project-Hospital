@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Hospital API Tester</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray: #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.2rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 
+                0 10px 25px rgba(0,0,0,0.1),
+                0 5px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.15),
+                0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input, select, textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-google {
+            background: #db4437;
+            color: white;
+        }
+
+        .btn-github {
+            background: #333;
+            color: white;
+        }
+
+        .result {
+            background: var(--light);
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .result.success {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .result.error {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-connected {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-disconnected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .token-display {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 11px;
+            word-break: break-all;
+            color: rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-hospital"></i> Hospital API Tester</h1>
+            <p>Interactive testing interface for your Hospital Management System</p>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="doctorsCount">0</div>
+                    <div class="stat-label">Doctors</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="departmentsCount">0</div>
+                    <div class="stat-label">Departments</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="usersCount">0</div>
+                    <div class="stat-label">Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="apiStatus">✓</div>
+                    <div class="stat-label">API Status</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- Authentication Section -->
+            <div class="card">
+                <h2><i class="fas fa-key"></i> Authentication</h2>
+                <div id="authStatus" class="status-indicator status-disconnected">
+                    <i class="fas fa-times-circle"></i> Not authenticated
+                </div>
+
+                <div class="form-group">
+                    <label>Quick Registration</label>
+                    <div class="input-group">
+                        <input type="text" id="regUsername" placeholder="Username" value="testuser">
+                        <input type="password" id="regPassword" placeholder="Password" value="test123">
+                        <select id="regRole">
+                            <option value="patient">Patient</option>
+                            <option value="doctor">Doctor</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="register()">
+                        <i class="fas fa-user-plus"></i> Register & Login
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label>OAuth Login</label>
+                    <div class="input-group">
+                        <button class="btn btn-google" onclick="googleLogin()">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button class="btn btn-github" onclick="githubLogin()">
+                            <i class="fab fa-github"></i> GitHub
+                        </button>
+                    </div>
+                </div>
+
+                <div id="authResult" class="result"></div>
+            </div>
+
+            <!-- Public API Section -->
+            <div class="card">
+                <h2><i class="fas fa-globe"></i> Public API</h2>
+                <div class="input-group">
+                    <button class="btn btn-primary" onclick="getPublicDoctors()">
+                        <i class="fas fa-user-md"></i> Doctors
+                    </button>
+                    <button class="btn btn-primary" onclick="getPublicDepartments()">
+                        <i class="fas fa-building"></i> Departments
+                    </button>
+                    <button class="btn btn-primary" onclick="getPublicFeedback()">
+                        <i class="fas fa-star"></i> Reviews
+                    </button>
+                </div>
+                <div id="publicResult" class="result"></div>
+            </div>
+
+            <!-- Protected API Section -->
+            <div class="card">
+                <h2><i class="fas fa-shield-alt"></i> Protected API</h2>
+                <div class="input-group">
+                    <button class="btn btn-success" onclick="getMyProfile()">
+                        <i class="fas fa-user"></i> My Profile
+                    </button>
+                    <button class="btn btn-success" onclick="createAppointment()">
+                        <i class="fas fa-calendar-plus"></i> New Appointment
+                    </button>
+                    <button class="btn btn-success" onclick="createFeedback()">
+                        <i class="fas fa-comment-medical"></i> Leave Feedback
+                    </button>
+                </div>
+                <div id="protectedResult" class="result"></div>
+            </div>
+
+            <!-- Admin Section -->
+            <div class="card">
+                <h2><i class="fas fa-cogs"></i> Admin Tools</h2>
+                <div class="input-group">
+                    <button class="btn btn-danger" onclick="getAllUsers()">
+                        <i class="fas fa-users"></i> All Users
+                    </button>
+                    <button class="btn btn-warning" onclick="clearData()">
+                        <i class="fas fa-broom"></i> Clear Results
+                    </button>
+                </div>
+                <div id="adminResult" class="result"></div>
+            </div>
+        </div>
+
+        <!-- API Response Viewer -->
+        <div class="card">
+            <h2><i class="fas fa-code"></i> API Response</h2>
+            <div class="input-group">
+                <input type="text" id="customEndpoint" placeholder="/api/public/doctors/" value="/api/public/doctors/">
+                <select id="customMethod">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                </select>
+                <button class="btn btn-primary" onclick="sendCustomRequest()">
+                    <i class="fas fa-paper-plane"></i> Send Request
+                </button>
+            </div>
+            <textarea id="customBody" placeholder='{"key": "value"}' rows="3" style="width: 100%; margin-top: 10px;"></textarea>
+            <div id="customResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let token = localStorage.getItem('jwt_token');
+        let currentUser = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            loadStats();
+        });
+
+        // Auth status check
+        function checkAuthStatus() {
+            const authStatus = document.getElementById('authStatus');
+            if (token) {
+                authStatus.innerHTML = '<i class="fas fa-check-circle"></i> Authenticated';
+                authStatus.className = 'status-indicator status-connected';
+            } else {
+                authStatus.innerHTML = '<i class="fas fa-times-circle"></i> Not authenticated';
+                authStatus.className = 'status-indicator status-disconnected';
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            try {
+                const [doctors, depts, users] = await Promise.all([
+                    apiCall('/api/public/doctors/').catch(() => ({count: 0})),
+                    apiCall('/api/public/departments/').catch(() => ({count: 0})),
+                    apiCall('/api/users/').catch(() => ({length: 0}))
+                ]);
+
+                document.getElementById('doctorsCount').textContent = doctors.count || doctors.results?.length || 0;
+                document.getElementById('departmentsCount').textContent = depts.count || depts.results?.length || 0;
+                document.getElementById('usersCount').textContent = users.count || users.length || 0;
+                document.getElementById('apiStatus').innerHTML = '<i class="fas fa-check pulse"></i>';
+            } catch (error) {
+                document.getElementById('apiStatus').innerHTML = '<i class="fas fa-times"></i>';
+            }
+        }
+
+        // Utility functions
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const result = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+            
+            element.innerHTML = `<div style="color: ${isError ? '#ef4444' : '#10b981'}; margin-bottom: 10px;">
+                <i class="fas fa-${isError ? 'exclamation-triangle' : 'check-circle'}"></i>
+                ${isError ? 'Error' : 'Success'} [${timestamp}]
+            </div>${result}`;
+            element.className = `result ${isError ? 'error' : 'success'}`;
+            
+            // Auto-scroll to result
+            element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function apiCall(url, options = {}) {
+            const element = document.getElementById('customResult');
+            if (element) {
+                element.innerHTML = '<div class="loading"></div> Loading...';
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}${url}`, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': token ? `Bearer ${token}` : '',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || data.message || JSON.stringify(data));
+                }
+
+                return data;
+            } catch (error) {
+                throw error;
+            }
+        }
+
+        // Authentication functions
+        async function register() {
+            try {
+                const regData = {
+                    username: document.getElementById('regUsername').value,
+                    email: `${document.getElementById('regUsername').value}@hospital.com`,
+                    password: document.getElementById('regPassword').value,
+                    role: document.getElementById('regRole').value,
+                    first_name: 'Test',
+                    last_name: 'User'
+                };
+
+                await apiCall('/api/auth/register/', {
+                    method: 'POST',
+                    body: JSON.stringify(regData)
+                });
+
+                // Auto login after registration
+                const loginData = await apiCall('/auth/login/', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        username: regData.username,
+                        password: regData.password
+                    })
+                });
+
+                token = loginData.access_token;
+                localStorage.setItem('jwt_token', token);
+                currentUser = loginData.user;
+
+                showResult('authResult', {
+                    message: 'Registration and login successful!',
+                    user: currentUser,
+                    token: token.substring(0, 50) + '...'
+                });
+                
+                checkAuthStatus();
+                loadStats();
+            } catch (error) {
+                showResult('authResult', error.message, true);
+            }
+        }
+
+        function googleLogin() {
+            window.open(`${API_BASE}/accounts/google/login/`, '_blank');
+            showResult('authResult', 'Redirecting to Google OAuth...');
+        }
+
+        function githubLogin() {
+            window.open(`${API_BASE}/accounts/github/login/`, '_blank');
+            showResult('authResult', 'Redirecting to GitHub OAuth...');
+        }
+
+        // Public API functions
+        async function getPublicDoctors() {
+            try {
+                const data = await apiCall('/api/public/doctors/');
+                showResult('publicResult', data);
+                document.getElementById('doctorsCount').textContent = data.count || data.results?.length || 0;
+            } catch (error) {
+                showResult('publicResult', error.message, true);
+            }
+        }
+
+        async function getPublicDepartments() {
+            try {
+                const data = await apiCall('/api/public/departments/');
+                showResult('publicResult', data);
+                document.getElementById('departmentsCount').textContent = data.count || data.results?.length || 0;
+            } catch (error) {
+                showResult('publicResult', error.message, true);
+            }
+        }
+
+        async function getPublicFeedback() {
+            try {
+                const data = await apiCall('/api/public/feedback/');
+                showResult('publicResult', data);
+            } catch (error) {
+                showResult('publicResult', error.message, true);
+            }
+        }
+
+        // Protected API functions
+        async function getMyProfile() {
+            try {
+                const data = await apiCall('/api/auth/profile/');
+                showResult('protectedResult', data);
+                currentUser = data;
+            } catch (error) {
+                showResult('protectedResult', error.message, true);
+            }
+        }
+
+        async function createAppointment() {
+            try {
+                const doctors = await apiCall('/api/public/doctors/');
+                if (doctors.results && doctors.results.length > 0) {
+                    const doctorId = doctors.results[0].id;
+                    const appointment = await apiCall('/api/appointments/create/', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            doctor: doctorId,
+                            date_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+                            symptoms: 'Test symptoms from web interface'
+                        })
+                    });
+                    showResult('protectedResult', {message: 'Appointment created successfully!', appointment});
+                }
+            } catch (error) {
+                showResult('protectedResult', error.message, true);
+            }
+        }
+
+        async function createFeedback() {
+            try {
+                const doctors = await apiCall('/api/public/doctors/');
+                if (doctors.results && doctors.results.length > 0) {
+                    const doctorId = doctors.results[0].id;
+                    const feedback = await apiCall('/api/feedback/create/', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            doctor: doctorId,
+                            rating: 5,
+                            comment: 'Excellent service from web interface!'
+                        })
+                    });
+                    showResult('protectedResult', {message: 'Feedback submitted successfully!', feedback});
+                }
+            } catch (error) {
+                showResult('protectedResult', error.message, true);
+            }
+        }
+
+        // Admin functions
+        async function getAllUsers() {
+            try {
+                const data = await apiCall('/api/users/');
+                showResult('adminResult', data);
+                document.getElementById('usersCount').textContent = data.count || data.length || 0;
+            } catch (error) {
+                showResult('adminResult', error.message, true);
+            }
+        }
+
+        // Custom request function
+        async function sendCustomRequest() {
+            try {
+                const endpoint = document.getElementById('customEndpoint').value;
+                const method = document.getElementById('customMethod').value;
+                const body = document.getElementById('customBody').value;
+
+                const options = {
+                    method: method
+                };
+
+                if (method !== 'GET' && body) {
+                    options.body = body;
+                }
+
+                const data = await apiCall(endpoint, options);
+                showResult('customResult', data);
+            } catch (error) {
+                showResult('customResult', error.message, true);
+            }
+        }
+
+        // Utility functions
+        function clearData() {
+            ['authResult', 'publicResult', 'protectedResult', 'adminResult', 'customResult'].forEach(id => {
+                document.getElementById(id).innerHTML = '';
+                document.getElementById(id).className = 'result';
+            });
+        }
+
+        // Logout function
+        function logout() {
+            token = null;
+            currentUser = null;
+            localStorage.removeItem('jwt_token');
+            checkAuthStatus();
+            showResult('authResult', 'Logged out successfully');
+        }
+    </script>
+</body>
+</html>
